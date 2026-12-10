@@ -2,12 +2,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Bluetooth hardware -->
     <uses-feature
         android:name="android.hardware.bluetooth"
         android:required="true" />
 
-    <!-- Bluetooth permissions for Android 11 and older -->
+    <!-- Bluetooth for Android 11 and earlier -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
@@ -16,19 +15,24 @@
         android:name="android.permission.BLUETOOTH_ADMIN"
         android:maxSdkVersion="30" />
 
-    <!-- Bluetooth permissions for Android 12+ -->
     <uses-permission
-        android:name="android.permission.BLUETOOTH_SCAN" />
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="30" />
+
+    <!-- Bluetooth for Android 12 and newer -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
 
     <uses-permission
         android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <application
-        android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="Redmi Buds Control"
-        android:usesCleartextTraffic="false"
         android:allowBackup="false"
-        android:supportsRtl="true">
+        android:label="Redmi Buds Control"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
             android:name=".MainActivity"
@@ -36,9 +40,7 @@
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
-                <category
-                    android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
         </activity>
