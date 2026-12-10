@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101217"><title>Redmi Buds Control</title>
+<style>
+:root{--bg:#101217;--card:#1b1f27;--line:#2d333e;--txt:#f5f6f8;--muted:#a5adba;--orange:#ff6900;--green:#42c98a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(700px 400px at 90% -10%,#482511,transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,sans-serif}
+main{max-width:700px;margin:auto;padding:22px 15px 45px}.head{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:44px;height:44px;background:linear-gradient(145deg,#ff914b,#e94e00);border-radius:15px;display:grid;place-items:center;font-size:22px}.head small{display:block;color:var(--muted)}
+.hero,.card{background:var(--card);border:1px solid var(--line);border-radius:21px;padding:19px;margin-bottom:13px}.hero h1{margin:5px 0 8px;font-size:25px}.muted{color:var(--muted);font-size:13px;line-height:1.7}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button,select{border:0;border-radius:13px;padding:13px 15px;font:inherit;font-weight:700;background:#303642;color:white}button.primary{background:var(--orange)}button:disabled{opacity:.45}.status{margin-top:14px;color:var(--muted);font-size:13px}.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.level{background:#272d37;padding:13px 5px;border-radius:14px;text-align:center}.level b{display:block;font-size:25px;direction:ltr}.level span{font-size:11px;color:var(--muted)}h2{font-size:16px;margin:0 0 7px}.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}.locked{color:#e9b65d;font-size:11px}.small{font-size:12px;color:var(--muted);line-height:1.65}.note{border:1px solid #5b4528;background:#282114;padding:14px;border-radius:16px;color:#e8d4ae;font-size:12px;line-height:1.8}.foot{text-align:center;color:#737d8a;font-size:11px;margin-top:20px}
+</style></head>
+<body><main>
+<header class="head"><div class="logo">◉</div><div><b>Redmi Buds Control</b><small>لوحة تحكم غير رسمية · 0.1.0</small></div></header>
+<section class="hero"><div class="muted">REDMI BUDS 6 PLAY</div><h1>إدارة السماعة</h1><div class="muted">يتصل التطبيق بقناة Bluetooth Classic الخاصة بالسماعة عبر المكوّن الأصلي.</div>
+<div class="row"><button class="primary" onclick="BudsNative.connect()">اتصال بالسماعة</button><button onclick="BudsNative.disconnect()">قطع الاتصال</button></div><div class="status" id="status">غير متصل</div></section>
+<section class="card"><h2>البطارية</h2><div class="small">قراءة منفصلة للسماعتين والعلبة</div><div class="levels"><div class="level"><b id="left">—</b><span>اليسرى</span></div><div class="level"><b id="right">—</b><span>اليمنى</span></div><div class="level"><b id="case">—</b><span>العلبة</span></div></div><div class="row"><button onclick="BudsNative.refreshBattery()">تحديث البطارية</button></div></section>
+<section class="card"><div class="switch"><div><h2>وضع الألعاب منخفض التأخير</h2><div class="small">إرسال أمر تشغيل أو إيقاف وضع الكمون المنخفض</div></div><select id="latency" onchange="BudsNative.setLowLatency(this.value==='on')"><option value="off">إيقاف</option><option value="on">تشغيل</option></select></div></section>
+<section class="card"><div class="switch"><h2>المعادل الصوتي EQ</h2><span class="locked">قيد دمج البروتوكول</span></div><div class="small">سنضيف ملفات الصوت الخمسة بعد تثبيت ترميز إعدادات EQ والتحقق من رد السماعة.</div></section>
+<section class="card"><div class="switch"><h2>تخصيص اللمس</h2><span class="locked">قيد دمج البروتوكول</span></div><div class="small">إعداد النقر المزدوج والثلاثي والضغط المطوّل لليسار واليمين.</div></section>
+<section class="card"><div class="switch"><h2>العثور على السماعات</h2><span class="locked">قيد دمج البروتوكول</span></div><div class="small">لن نرسل أمراً لتشغيل النغمة قبل التحقق من طريقة إيقافها وسلامة استخدامها.</div></section>
+<div class="note">هذه نسخة أولية: أوامر البطارية ووضع الألعاب فقط مفعّلة في هذا الإصدار. لا تعرض الواجهة بيانات تجريبية على أنها حقيقية. لا يمكن اختبار الاتصال الفعلي دون السماعة والهاتف.</div>
+<div class="foot">مشروع مجتمعي غير تابع لشركة Xiaomi.</div>
+</main>
+<script>
+window.BudsUI={
+ onConnected:d=>document.getElementById('status').textContent='متصل بقناة التحكم: '+d.name,
+ onDisconnected:()=>document.getElementById('status').textContent='تم قطع الاتصال',
+ onBattery:d=>{for(const k of ['left','right','case'])document.getElementById(k).textContent=d[k]===null?'—':d[k]+'%';document.getElementById('status').textContent='تم استلام بيانات البطارية'},
+ onInfo:d=>document.getElementById('status').textContent=d.message,
+ onError:d=>document.getElementById('status').textContent='خطأ: '+d.message
+};
+</script></body></html>
