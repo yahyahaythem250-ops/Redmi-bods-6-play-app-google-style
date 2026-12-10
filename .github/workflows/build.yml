@@ -1,36 +1,70 @@
+
 name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Download repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Install Java 17
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
+      # 3. Set up Gradle 8.9
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      # 4. Verify AndroidManifest.xml
+      - name: Validate Android Manifest
+        working-directory: RedmiBudsControlAndroid
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "app/src/main/AndroidManifest.xml"
+
+          try:
+              ET.parse(path)
+              print("AndroidManifest.xml is valid XML.")
+          except Exception as error:
+              print("Manifest XML error:", error)
+              raise
+          PY
+
+      # 5. Build APK
       - name: Build Debug APK
         working-directory: RedmiBudsControlAndroid
         run: |
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug
+            ./gradlew --version
+            ./gradlew --no-daemon clean assembleDebug --stacktrace
           else
-            gradle assembleDebug
+            gradle --version
+            gradle --no-daemon clean assembleDebug --stacktrace
           fi
 
+      # 6. Upload APK
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: RedmiBudsControl-debug-apk
           path: RedmiBudsControlAndroid/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
